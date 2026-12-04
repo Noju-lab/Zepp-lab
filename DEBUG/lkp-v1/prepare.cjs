@@ -8,4 +8,4 @@ fs.writeFileSync(path.join(root,'app.json'),JSON.stringify(manifest,null,2));
 fs.writeFileSync(path.join(root,'package.json'),JSON.stringify({name:'noju-debug-'+role,version:'1.0.0',private:true}));
 fs.writeFileSync(path.join(root,'app.js'),'App({ onCreate() {}, onDestroy() {} })\n');
 fs.copyFileSync(path.join(__dirname,role+'.js'),path.join(root,'page/index.js'));
-fs.writeFileSync(path.join(root,'assets/active-2/icon.png'),Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR1sAAAAASUVORK5CYII=','base64'));
+fs.writeFileSync(path.join(root,'assets/active-2/icon.png'),Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAFAAAABQCAIAAAABc2X6AAAA1UlEQVR4nO3ZwQnDQBAEQYXg/ONQgI5A3GDGZ2tV/V6Gq59Ax+thHb9+wO6Apwc8PeDpAU8PeHoR+LxJwMDAa3ByvzPgRcCN0Z0BLwJujO4MeNFW8HlRazO5B26MJjvAhc3kHrgxmuwAFzaTe+DGaLIDXNhM7oEbo8nO7cFXmFbAwMDAwMDAPjw+fhxwYTO5B26MJjvAhc3kHrgxmuwAFzaTe+DGaLIDXNhM7v0Qb4zuDHgRcGN0Z8CLgBujO/s6+J8DBgaeH/D0gKcHPD3g6QFP73HgN7ijTNOEj5HqAAAAAElFTkSuQmCC','base64'));
