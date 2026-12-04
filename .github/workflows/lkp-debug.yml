@@ -1,0 +1,33 @@
+name: Build NOJU LKP diagnostic
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'DEBUG/lkp-v1/**'
+      - '.github/workflows/lkp-debug.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        role: [writer, reader]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install official Zepp compiler
+        run: npm install -g @zeppos/zeus-cli
+      - name: Prepare project
+        run: node DEBUG/lkp-v1/prepare.cjs ${{ matrix.role }}
+      - name: Compile
+        working-directory: build/${{ matrix.role }}
+        run: zeus build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: noju-lkp-${{ matrix.role }}
+          path: build/${{ matrix.role }}/dist/
+          if-no-files-found: error
