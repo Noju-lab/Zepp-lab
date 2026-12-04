@@ -1,0 +1,11 @@
+const fs=require('node:fs'),path=require('node:path');
+const role=process.argv[2]; if(!['writer','reader'].includes(role)) throw Error('invalid role');
+const root=path.resolve('build',role), name='NOJU DEBUG '+role.toUpperCase();
+fs.mkdirSync(path.join(root,'page'),{recursive:true});
+fs.mkdirSync(path.join(root,'assets/active-2'),{recursive:true});
+const manifest={configVersion:'v3',app:{appId:role==='writer'?19372690:19372691,appName:name,appType:'app',version:{code:1,name:'1.0.0'},icon:'icon.png',vender:'NOJU',description:'Storage diagnostic, no GPS'},runtime:{apiVersion:{compatible:'3.0.0',target:'3.0.0',minVersion:'3.0.0'}},permissions:[],targets:{'active-2':{module:{page:{pages:['page/index']}},platforms:[8913152,8913153,8913155,8913159,10092800,10092801,10092803,10092807].map(deviceSource=>({name:'active-2',deviceSource})),designWidth:466}},i18n:{'en-US':{appName:name}},defaultLanguage:'en-US',debug:true};
+fs.writeFileSync(path.join(root,'app.json'),JSON.stringify(manifest,null,2));
+fs.writeFileSync(path.join(root,'package.json'),JSON.stringify({name:'noju-debug-'+role,version:'1.0.0',private:true}));
+fs.writeFileSync(path.join(root,'app.js'),'App({ onCreate() {}, onDestroy() {} })\n');
+fs.copyFileSync(path.join(__dirname,role+'.js'),path.join(root,'page/index.js'));
+fs.writeFileSync(path.join(root,'assets/active-2/icon.png'),Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR1sAAAAASUVORK5CYII=','base64'));
