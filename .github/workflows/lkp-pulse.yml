@@ -1,0 +1,35 @@
+name: Build LKP Pulse V1
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'DEBUG/lkp-pulse-v1/**'
+      - '.github/workflows/lkp-pulse.yml'
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install -g @zeppos/zeus-cli
+      - run: pip install pillow qrcode
+      - run: python DEBUG/lkp-pulse-v1/prepare.py
+      - run: zeus build
+        working-directory: build/noju-geo-app
+      - run: zeus build
+        working-directory: build/face
+      - run: python DEBUG/lkp-pulse-v1/publish.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: noju-lkp-pulse-v1
+          path: DEBUG/install/*lkp-pulse-v1.zpk
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add DEBUG/install/*lkp-pulse-v1.zpk
+          git commit -m 'Publish experimental LKP Pulse V1 packages'
+          git push origin HEAD:main
