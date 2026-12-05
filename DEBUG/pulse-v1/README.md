@@ -1,0 +1,3 @@
+# Stealth LKP Pulse Edition
+
+Prototype: native IMG_ANIM, six frames at 5 fps = 50 decorative pulses/minute. Actual BPM independent. Outline frame in power saving mode. Verify screen-active behavior and consumption on hardware. Assets provisional 28 px gray #626262; match original icon geometry and color when original ZPK is recovered. LKP cross-app/watchface read confirmed on hardware (NOJU OK), but real coordinates, refresh after app return and reboot persistence remain untested. Original stable Barlow package unavailable in current recovered sources; do not overwrite it. No installable Pulse build or QR yet.
