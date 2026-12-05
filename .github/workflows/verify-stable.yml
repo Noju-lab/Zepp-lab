@@ -1,0 +1,37 @@
+name: Verify NOJU stable packages
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'STABLE/**.zpk'
+      - 'SOURCE/**.zip'
+      - '.github/workflows/verify-stable.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate nested packages and inventory
+        shell: python
+        run: |
+          import hashlib, io, json, pathlib, zipfile
+          packages = sorted(pathlib.Path("STABLE").rglob("*.zpk"))
+          sources = sorted(pathlib.Path("SOURCE").rglob("*.zip"))
+          if not packages:
+              print("::warning::No stable binary imported yet")
+          for p in packages:
+              raw = p.read_bytes()
+              with zipfile.ZipFile(io.BytesIO(raw)) as z:
+                  assert z.testzip() is None, p
+                  assert "device.zip" in z.namelist(), p
+                  with zipfile.ZipFile(io.BytesIO(z.read("device.zip"))) as d:
+                      assert d.testzip() is None, p
+                      cfg = json.loads(d.read("app.json"))
+                      assets = [n for n in d.namelist() if n.startswith("assets/") and not n.endswith("/")]
+                      print(p, cfg["app"]["appId"], cfg["app"]["version"], len(assets), hashlib.sha256(raw).hexdigest())
+          for p in sources:
+              with zipfile.ZipFile(p) as z:
+                  assert z.testzip() is None, p
+                  print(p, len(z.namelist()), hashlib.sha256(p.read_bytes()).hexdigest())
