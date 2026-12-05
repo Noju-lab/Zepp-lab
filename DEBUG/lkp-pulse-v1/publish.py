@@ -19,21 +19,29 @@ for role,name in [('noju-geo-app','geo-lkp-pulse-v1'),('face','stealth-lkp-pulse
  with zipfile.ZipFile(io.BytesIO(raw)) as z,zipfile.ZipFile(out/(name+'.zpk'),'w',zipfile.ZIP_DEFLATED) as result:
   for entry in z.infolist():
    data=z.read(entry)
-   if entry.filename=='device.zip':
+   if entry.filename in ('device.zip','app-side.zip'):
     b=io.BytesIO()
     with zipfile.ZipFile(io.BytesIO(data)) as d,zipfile.ZipFile(b,'w',zipfile.ZIP_DEFLATED) as target:
      seen=set()
      for e in d.infolist():
       blob=d.read(e)
-      if role=='face' and e.filename in assets:
+      if e.filename=='app.json':
+       cfg=json.loads(blob)
+       cfg['debug']=True
+       cfg['packageInfo'].update(mode='preview',timeStamp=int(time.time()),expiredTime=172800)
+       blob=json.dumps(cfg,separators=(',',':')).encode()
+      if role=='face' and entry.filename=='device.zip' and e.filename in assets:
        blob=assets[e.filename];seen.add(e.filename)
       target.writestr(e,blob)
-     if role=='face':
+     if role=='face' and entry.filename=='device.zip':
       for n in assets.keys()-seen:target.writestr(n,assets[n])
     data=b.getvalue()
    result.writestr(entry,data)
  with zipfile.ZipFile(out/(name+'.zpk')) as z:
   assert z.testzip() is None
+  for part in ('device.zip','app-side.zip'):
+   with zipfile.ZipFile(io.BytesIO(z.read(part))) as test:
+    assert json.loads(test.read('app.json'))['packageInfo']['mode']=='preview'
   with zipfile.ZipFile(io.BytesIO(z.read('device.zip'))) as d:
    assert d.testzip() is None
    if role=='face':
