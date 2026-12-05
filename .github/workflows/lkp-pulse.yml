@@ -17,6 +17,21 @@ jobs:
           node-version: '22'
       - run: npm install -g @zeppos/zeus-cli
       - run: pip install pillow qrcode
+      - name: Inspect known working and rejected package metadata
+        run: |
+          python - <<'PY'
+          import zipfile,io,json
+          for p in ['DEBUG/install/writer.zpk','DEBUG/install/watchface.zpk','DEBUG/install/geo-lkp-pulse-v1.zpk','DEBUG/install/stealth-lkp-pulse-v1.zpk']:
+              print('PACKAGE',p)
+              with zipfile.ZipFile(p) as z:
+                  print('outer comment',repr(z.comment))
+                  for n in z.namelist():
+                      with zipfile.ZipFile(io.BytesIO(z.read(n))) as d:
+                          print(n,'comment',repr(d.comment))
+                          for k in d.namelist():
+                              if k.endswith('app.json'):
+                                  print(k,d.read(k).decode())
+          PY
       - run: python DEBUG/lkp-pulse-v1/prepare.py
       - run: zeus build
         working-directory: build/noju-geo-app
