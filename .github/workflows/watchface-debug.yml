@@ -1,0 +1,38 @@
+name: Build NOJU watchface debug
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'DEBUG/watchface-v1/**'
+      - '.github/workflows/watchface-debug.yml'
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install -g @zeppos/zeus-cli
+      - run: node DEBUG/watchface-v1/prepare.cjs
+      - run: zeus build
+        working-directory: build/watchface
+      - uses: actions/upload-artifact@v4
+        with:
+          name: noju-watchface-debug
+          path: build/watchface/dist/
+          if-no-files-found: error
+      - name: Publish preview ZPK if available
+        run: |
+          set -eu
+          pkg="$(find build/watchface/dist -type f -name '*.zpk' | head -n 1)"
+          test -n "$pkg"
+          mkdir -p DEBUG/install
+          cp "$pkg" DEBUG/install/watchface.zpk
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add DEBUG/install/watchface.zpk
+          git commit -m 'Publish watchface diagnostic ZPK' || exit 0
+          git push origin HEAD:main
